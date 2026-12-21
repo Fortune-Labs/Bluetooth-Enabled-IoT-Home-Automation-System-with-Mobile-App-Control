@@ -1,65 +1,49 @@
-#include <SoftwareSerial.h>
-//define constants for transmit and receive
-const int rxPin = 2;
-const int txPin = 3;
-SoftwareSerial mySerial(rxPin, txPin);
+// Bluetooth home automation
+// An HC-05 Bluetooth module receives one-character commands from the
+// mobile app and switches a bulb and a fan through a relay module.
+//
+// Commands from the app:
+//   '1' bulb on    '0' bulb off
+//   '2' fan on     '3' fan off
+//
+// The HC-05 is connected to the hardware serial pins (D0 RX, D1 TX).
+// Disconnect it while uploading the sketch.
 
-//define constants for home devices
-const int bulb      = 5;
-// const int bulb2      = 6;
-const int fan       = 7;          
-
-//define state of input from mobile device
-int state = 0;
+const int BULB_PIN = 5;
+const int FAN_PIN  = 7;
 
 void setup() {
-  pinMode(bulb,OUTPUT);
-  // pinMode(bulb2,OUTPUT);
-  Serial.begin(9600);
+  pinMode(BULB_PIN, OUTPUT);
+  pinMode(FAN_PIN, OUTPUT);
+  digitalWrite(BULB_PIN, LOW);
+  digitalWrite(FAN_PIN, LOW);
+  Serial.begin(9600);  // HC-05 default baud rate
 }
+
 void loop() {
-    if(Serial.available() > 0){
-      state = Serial.read();
-      bulb_func();
-      fan_func();
-
-    }
+  if (Serial.available() > 0) {
+    char command = Serial.read();
+    handleCommand(command);
+  }
 }
 
-//BULB1 STUFF
-void bulb_func(){
-    if (state == '1'){
-        digitalWrite(bulb, HIGH);
-        Serial.println("Bulb is ON");
-    }
-    else if (state == '0'){
-        digitalWrite(bulb, LOW);
-        Serial.println("Bulb is OFF"); 
-    }
+void handleCommand(char command) {
+  switch (command) {
+    case '1':
+      digitalWrite(BULB_PIN, HIGH);
+      Serial.println("Bulb is ON");
+      break;
+    case '0':
+      digitalWrite(BULB_PIN, LOW);
+      Serial.println("Bulb is OFF");
+      break;
+    case '2':
+      digitalWrite(FAN_PIN, HIGH);
+      Serial.println("Fan is ON");
+      break;
+    case '3':
+      digitalWrite(FAN_PIN, LOW);
+      Serial.println("Fan is OFF");
+      break;
+  }
 }
-
-//FAN STUFF
-void fan_func(){
-    if (state == '2'){
-        digitalWrite(fan, HIGH);
-        Serial.println("Fan Opened");
-    }
-    else if (state == '3'){
-        digitalWrite(fan, LOW); 
-        Serial.println("fan turned off"); 
-    }  
-}
-
-// //BULB1 STUFF
-// void bulb_func(){
-//     if (state == '1'){
-//         digitalWrite(bulb, HIGH);
-//         Serial.println("Bulb is ON");
-//     }
-//     else if (state == '0'){
-//         digitalWrite(bulb, LOW);
-//         Serial.println("Bulb is OFF"); 
-//     }
-// }
-
-
